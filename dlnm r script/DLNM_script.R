@@ -224,7 +224,7 @@ cb.mei <- crossbasis(
 
 
 # Crossbasis parameter selection
-selected_var <- train_df$mjo_romi
+selected_var <- train_df$prec
 { # Run on this line -->>>
   
   df_var_options <- 2:5
@@ -491,7 +491,7 @@ ggsave("PATH/TO/Dev_loss_var_imp.png",
 
 full_model_2<- glm.nb(
   case_count ~ cb.prec + cb.temp + cb.rh + 
-    cb.soi + cb.mjo +
+    cb.soi +
     case_count_l1 + case_count_l2 + offset(log(pop_smooth)),
   link = "log",
   data = train_df
@@ -647,7 +647,7 @@ comparison
 anova(manipulated_model, base_model)$`Pr(Chi)`[2] # Log-likelihood test
 
 manipulated_model <- glm.nb(
-  case_count ~ cb.rh + cb.prec + cb.soi + cb.mjo +
+  case_count ~ cb.rh + cb.prec + cb.soi + 
     offset(log(pop_smooth)),
   data = train_df,
   link = "log"
@@ -710,14 +710,6 @@ pred.soi <- crosspred(
 )
 
 
-pred.mjo <- crosspred(
-  cb.mjo,
-  manipulated_model,
-  by = 0.01,
-  cen = mean(full_df$mjo_romi, na.rm = TRUE),
-  model.link = "log"
-)
-
 # Help function to snap quantile to nearest grid in crosspred
 snap_to_grid <- function(x, grid) {
   grid[which.min(abs(grid - x))]
@@ -776,15 +768,6 @@ contour_soi <- plot(pred.soi,
                     cex.axis = 1.6,  # tick labels
 )
 dev.off()
-
-contour_mjo <- plot(pred.mjo,
-                    "contour",
-                    xlab = "MJO ROMI",
-                    ylab = "Lag (weeks)",
-                    main = "MJO ROMI Exposure–Lag–Response Surface",
-                    cex.lab = 1.6,   # axis labels
-                    cex.axis = 1.6,  # tick labels
-)
 
 ####################
 # FUTURE PREDICTION#
