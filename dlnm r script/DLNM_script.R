@@ -680,12 +680,18 @@ Box.test(res_pearson, lag = 20, type = "Ljung")
 sum(res_pearson^2) / df.residual(manipulated_model)
 ###### Interpretation contour plot
 
-
+### final model covariate selection ###
+final_model <- glm.nb(
+  case_count ~ cb.prec + cb.rh + cb.soi +
+    offset(log(pop_smooth)),
+  data = train_df,
+  link = "log"
+)
 
 
 pred.prec <- crosspred(
   cb.prec, 
-  model = manipulated_model,
+  model = final_model,
   by = 0.1,
   cen = mean(full_df$precipitation, na.rm = TRUE),
   model.link = "log"
@@ -694,7 +700,7 @@ pred.prec <- crosspred(
 
 pred.rh <- crosspred(
   cb.rh,
-  model = manipulated_model,
+  model = final_model,
   by = 0.1,
   cen = mean(full_df$rh, na.rm = TRUE),
   model.link = "log"
@@ -703,7 +709,7 @@ pred.rh <- crosspred(
 
 pred.soi <- crosspred(
   cb.soi,
-  manipulated_model,
+  model = final_model,
   by = 0.01,
   cen = mean(full_df$soi_smooth, na.rm = TRUE),
   model.link = "log"
